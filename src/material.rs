@@ -1,6 +1,4 @@
 use crate::color::Color;
-use crate::lighting::{PointLight, lighting};
-use crate::tuple::Tuple;
 
 #[derive(Debug, Copy, Clone, PartialEq)]
 pub struct Material {
@@ -27,6 +25,8 @@ impl Default for Material {
 mod tests {
     use super::*;
     use approx::assert_abs_diff_eq;
+    use crate::lighting::{PointLight, lighting};
+    use crate::tuple::Tuple;
 
     #[test]
     fn test_material_creation() {

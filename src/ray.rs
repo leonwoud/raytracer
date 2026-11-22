@@ -15,12 +15,12 @@ impl Ray {
     pub fn position(&self, t: f64) -> Tuple {
         self.origin + self.direction * t
     }
-}
 
-pub fn transform(ray: &Ray, matrix: &Matrix) -> Ray {
-    let new_origin = matrix * ray.origin;
-    let new_direction = matrix * ray.direction;
-    Ray::new(new_origin, new_direction)
+    pub fn transform(&self, matrix: &Matrix) -> Ray {
+        let new_origin = matrix * self.origin;
+        let new_direction = matrix * self.direction;
+        Ray::new(new_origin, new_direction)
+    }
 }
 
 
@@ -58,7 +58,7 @@ mod tests {
             direction: Tuple::vector(0.0, 1.0, 0.0),
         };
         let matrix = transform::translate(3.0, 4.0, 5.0);
-        let transformed_ray = transform(&ray, &matrix);
+        let transformed_ray = ray.transform(&matrix);
         let expected_origin = Tuple::point(4.0, 6.0, 8.0);
         let expected_direction = Tuple::vector(0.0, 1.0, 0.0);
         assert_eq!(transformed_ray.origin, expected_origin);
@@ -72,7 +72,7 @@ mod tests {
             direction: Tuple::vector(0.0, 1.0, 0.0),
         };
         let matrix = transform::scale(2.0, 3.0, 4.0);
-        let transformed_ray = transform(&ray, &matrix);
+        let transformed_ray = ray.transform(&matrix);
         let expected_origin = Tuple::point(2.0, 6.0, 12.0);
         let expected_direction = Tuple::vector(0.0, 3.0, 0.0);
         assert_eq!(transformed_ray.origin, expected_origin);

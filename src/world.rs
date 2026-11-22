@@ -4,8 +4,8 @@ use crate::intersection::{Computations, Intersection, hit, prepare_computations}
 use crate::lighting::{PointLight, lighting};
 use crate::material::Material;
 use crate::ray::Ray;
-use crate::spheres::Sphere;
-use crate::transform;
+use crate::sphere::Sphere;
+use crate::transform::{self, Transform};
 use crate::tuple::Tuple;
 
 pub struct World {
@@ -95,7 +95,7 @@ impl Default for World {
         sphere1.set_material(material1);
 
         let mut sphere2 = Sphere::new();
-        sphere2.set_transform(transform::scale(0.5, 0.5, 0.5));
+        sphere2.set_transform(Transform::new(transform::scale(0.5, 0.5, 0.5)));
 
         World {
             objects: vec![Box::new(sphere1), Box::new(sphere2)],
@@ -206,7 +206,7 @@ mod tests {
         world.light = PointLight::new(Tuple::point(0.0, 0.0, -10.0), Color::new(1.0, 1.0, 1.0));
         let sphere1 = Sphere::new();
         let mut sphere2 = Sphere::new();
-        sphere2.set_transform(transform::translate(0.0, 0.0, 10.0));
+        sphere2.set_transform(Transform::new(transform::translate(0.0, 0.0, 10.0)));
         world.add_object(Box::new(sphere1));
         world.add_object(Box::new(sphere2));
         let ray = Ray::new(Tuple::point(0.0, 0.0, 5.0), Tuple::vector(0.0, 0.0, 1.0));

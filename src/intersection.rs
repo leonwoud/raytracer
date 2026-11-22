@@ -66,7 +66,7 @@ pub fn prepare_computations<'a>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::spheres::Sphere;
+    use crate::sphere::Sphere;
 
     #[test]
     fn test_intersection_creation() {

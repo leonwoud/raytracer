@@ -1,43 +1,37 @@
 use crate::geometry::Shape;
 use crate::intersection::Intersection;
 use crate::material::Material;
-use crate::matrix::Matrix;
-use crate::ray;
 use crate::ray::Ray;
+use crate::transform::Transform;
 use crate::tuple::Tuple;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Sphere {
-    transform: Matrix,
-    inverse: Matrix,
-    inverse_transpose: Matrix,
+    transform: Transform,
     material: Material,
 }
 
 impl Sphere {
     pub fn new() -> Self {
         Sphere {
-            transform: Matrix::identity(4),
-            inverse: Matrix::identity(4),
-            inverse_transpose: Matrix::identity(4),
+            transform: Transform::identity(),
             material: Material::default(),
         }
-    }
-
-    pub fn set_transform(&mut self, transform: Matrix) {
-        self.inverse = transform.inverse();
-        self.inverse_transpose = self.inverse.transpose();
-        self.transform = transform;
-    }
-
-    pub fn set_material(&mut self, material: Material) {
-        self.material = material;
     }
 }
 
 impl Shape for Sphere {
-    fn intersect(&self, ray: &Ray) -> Vec<Intersection<'_>> {
-        let ray = ray::transform(ray, &self.inverse);
+    fn set_material(&mut self, material: Material) {
+        self.material = material;
+    }
+    fn set_transform(&mut self, transform: Transform) {
+        self.transform = transform;
+    }
+    fn transform(&self) -> &Transform {
+        &self.transform
+    }
+
+    fn local_intersect(&self, ray: &Ray) -> Vec<Intersection<'_>> {
         let sphere_to_ray = ray.origin - Tuple::point(0.0, 0.0, 0.0);
 
         let a = ray.direction.dot(&ray.direction);
@@ -45,22 +39,18 @@ impl Shape for Sphere {
         let c = sphere_to_ray.dot(&sphere_to_ray) - 1.0;
 
         let discriminant = b * b - 4.0 * a * c;
-
         if discriminant < 0.0 {
-            return vec![]; // No intersections
+            return vec![];
         }
-        let sqrt_discriminant = discriminant.sqrt();
-        let t1 = (-b - sqrt_discriminant) / (2.0 * a);
-        let t2 = (-b + sqrt_discriminant) / (2.0 * a);
-        return vec![Intersection::new(t1, self), Intersection::new(t2, self)];
+
+        let sqrt_d = discriminant.sqrt();
+        let t1 = (-b - sqrt_d) / (2.0 * a);
+        let t2 = (-b + sqrt_d) / (2.0 * a);
+        vec![Intersection::new(t1, self), Intersection::new(t2, self)]
     }
 
-    fn normal_at(&self, point: Tuple) -> Tuple {
-        let object_point = &self.inverse * point;
-        let object_normal = object_point - Tuple::point(0.0, 0.0, 0.0);
-        let world_normal = &self.inverse_transpose * object_normal;
-        let world_normal = Tuple::vector(world_normal.x, world_normal.y, world_normal.z);
-        world_normal.normalize()
+    fn local_normal_at(&self, point: Tuple) -> Tuple {
+        point - Tuple::point(0.0, 0.0, 0.0)
     }
 
     fn material(&self) -> &crate::material::Material {
@@ -140,8 +130,7 @@ mod tests {
     #[test]
     fn test_intersection_scaled_sphere() {
         let mut sphere = Sphere::new();
-        let transform = transform::scale(2.0, 2.0, 2.0);
-        sphere.set_transform(transform.clone());
+        sphere.transform = Transform::new(transform::scale(2.0, 2.0, 2.0));
         let ray = Ray {
             origin: Tuple::point(0.0, 0.0, -5.0),
             direction: Tuple::vector(0.0, 0.0, 1.0),
@@ -201,8 +190,7 @@ mod tests {
     #[test]
     fn test_normal_on_translated_sphere() {
         let mut sphere = Sphere::new();
-        let transform = transform::translate(0.0, 1.0, 0.0);
-        sphere.set_transform(transform.clone());
+        sphere.transform = Transform::new(transform::translate(0.0, 1.0, 0.0));
         let normal = sphere.normal_at(Tuple::point(0.0, 1.70711, -0.70711));
         assert_abs_diff_eq!(
             normal,
@@ -216,7 +204,7 @@ mod tests {
         let mut sphere = Sphere::new();
         let transform =
             transform::scale(1.0, 0.5, 1.0) * transform::rotate_z(std::f64::consts::PI / 5.0);
-        sphere.set_transform(transform.clone());
+        sphere.transform = Transform::new(transform);
         let normal = sphere.normal_at(Tuple::point(0.0, 2f64.sqrt() / 2.0, -2f64.sqrt() / 2.0));
         assert_abs_diff_eq!(
             normal,

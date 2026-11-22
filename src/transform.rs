@@ -3,6 +3,45 @@ use crate::tuple::Tuple;
 
 // TODO: Move these to contructors in Matrix impl
 
+#[derive(Debug, Clone, PartialEq)]
+pub struct Transform {
+    matrix: Matrix,
+    inverse: Matrix,
+    inverse_transpose: Matrix,
+}
+
+impl Transform {
+    pub fn new(matrix: Matrix) -> Self {
+        let inverse = matrix.inverse();
+        let inverse_transpose = inverse.transpose();
+        Transform {
+            matrix,
+            inverse,
+            inverse_transpose,
+        }
+    }
+
+    pub fn identity() -> Self {
+        return Transform::new(Matrix::identity(4));
+    }
+
+    pub fn set(&mut self, matrix: Matrix) {
+        self.matrix = matrix.clone();
+        self.inverse = matrix.inverse();
+        self.inverse_transpose = self.inverse.transpose();
+    }
+
+    pub fn matrix(&self) -> &Matrix {
+        &self.matrix
+    }
+    pub fn inverse(&self) -> &Matrix {
+        &self.inverse
+    }
+    pub fn inverse_transpose(&self) -> &Matrix {
+        &self.inverse_transpose
+    }
+}
+
 pub fn translate(x: f64, y: f64, z: f64) -> Matrix {
     // 1, 0, 0, X,
     // 0, 1, 0, Y,
