@@ -1,51 +1,104 @@
 //use raytracer::tuple::Tuple;
-use raytracer::canvas::Canvas;
+use raytracer::canvas::{self, Canvas};
 use raytracer::color::Color;
-use raytracer::geometry::Shape;
-use raytracer::intersection::hit;
-use raytracer::lighting::{PointLight, lighting};
+use raytracer::lighting::PointLight;
 use raytracer::material::Material;
-use raytracer::ray::Ray;
 use raytracer::spheres::Sphere;
 use raytracer::transform;
 use raytracer::tuple::Tuple;
 
 fn main() -> std::io::Result<()> {
-    let width = 512;
-    let height = 512;
+    let width = 1024;
+    let height = 1024;
     let start = std::time::Instant::now();
-    let mut canvas = Canvas::new(width, height);
 
-    let ray_origin = Tuple::point(0.0, 0.0, -5.0);
-    let mut sphere = Sphere::new();
+    // Floor
+    let mut floor = Sphere::new();
+    let mut floor_material = Material::default();
+    floor_material.color = Color::new(1.0, 0.9, 0.9);
+    floor_material.specular = 0.0;
+    floor.set_material(floor_material);
+    floor.set_transform(transform::scale(10.0, 0.01, 10.0));
 
-    sphere.set_transform(transform::scale(0.75, 0.75, 0.75));
+    // Left wall
+    let mut left_wall = Sphere::new();
+    let mut left_wall_material = Material::default();
+    left_wall_material.color = Color::new(1.0, 0.9, 0.9);
+    left_wall_material.specular = 0.0;
+    left_wall.set_material(left_wall_material);
+    left_wall.set_transform(
+        transform::translate(0.0, 0.0, 5.0)
+            * transform::rotate_y(-std::f64::consts::FRAC_PI_4)
+            * transform::rotate_x(std::f64::consts::FRAC_PI_2)
+            * transform::scale(10.0, 0.01, 10.0),
+    );
 
-    let light = PointLight::new(Tuple::point(-10.0, 10.0, -10.0), Color::new(1.0, 1.0, 1.0));
+    // Right wall
+    let mut right_wall = Sphere::new();
+    let mut right_wall_material = Material::default();
+    right_wall_material.color = Color::new(1.0, 0.9, 0.9);
+    right_wall_material.specular = 0.0;
+    right_wall.set_material(right_wall_material);
+    right_wall.set_transform(
+        transform::translate(0.0, 0.0, 5.0)
+            * transform::rotate_y(std::f64::consts::FRAC_PI_4)
+            * transform::rotate_x(std::f64::consts::FRAC_PI_2)
+            * transform::scale(10.0, 0.01, 10.0),
+    );
 
-    let mut material = Material::default();
-    material.color = Color::new(1.0, 0.2, 1.0);
+    // Middle sphere
+    let mut middle = Sphere::new();
+    let mut middle_material = Material::default();
+    middle_material.color = Color::new(0.1, 1.0, 0.5);
+    middle_material.diffuse = 0.7;
+    middle_material.specular = 0.3;
+    middle.set_material(middle_material);
+    middle.set_transform(transform::translate(-0.5, 1.0, 0.5));
 
-    sphere.set_material(material);
+    // Right sphere
+    let mut right = Sphere::new();
+    let mut right_material = Material::default();
+    right_material.color = Color::new(0.5, 1.0, 0.1);
+    right_material.diffuse = 0.7;
+    right_material.specular = 0.3;
+    right.set_material(right_material);
+    right.set_transform(transform::translate(1.5, 0.5, -0.5) * transform::scale(0.5, 0.5, 0.5));
 
-    for y in 0..height {
-        for x in 0..width {
-            let world_x = (x as f64 / width as f64) * 2.0 - 1.0;
-            let world_y = (y as f64 / height as f64) * 2.0 - 1.0;
-            let position = Tuple::point(world_x, world_y, 0.0);
-            let direction = (position - ray_origin).normalize();
-            let ray = Ray::new(ray_origin, direction);
-            let intersections = sphere.intersect(&ray);
-            if !intersections.is_empty() {
-                let hit = hit(&intersections).unwrap();
-                let point = ray.position(hit.t);
-                let normal = hit.object.normal_at(point);
-                let eye = -ray.direction;
-                let color = lighting(&hit.object.material(), &light, point, eye, normal);
-                canvas.write_pixel(x, y, color);
-            }
-        }
-    }
+    // Left sphere
+    let mut left = Sphere::new();
+    let mut left_material = Material::default();
+    left_material.color = Color::new(1.0, 0.8, 0.1);
+    left_material.diffuse = 0.7;
+    left_material.specular = 0.3;
+    left.set_material(left_material);
+    left.set_transform(
+        transform::translate(-1.5, 0.33, -0.75) * transform::scale(0.33, 0.33, 0.33),
+    );
+
+    // Light source
+    let light_position = Tuple::point(-10.0, 10.0, -10.0);
+    let light_color = Color::new(1.0, 1.0, 1.0);
+    let light = PointLight::new(light_position, light_color);
+
+    // Create a world and add the objects and light
+    let mut world = raytracer::world::World::empty();
+    world.add_object(Box::new(floor));
+    world.add_object(Box::new(left_wall));
+    world.add_object(Box::new(right_wall));
+    world.add_object(Box::new(middle));
+    world.add_object(Box::new(right));
+    world.add_object(Box::new(left));
+    world.light = light;
+
+    // Camera
+    let mut camera = raytracer::camera::Camera::new(width, height, std::f64::consts::FRAC_PI_3);
+    camera.set_transform(raytracer::transform::view_transform(
+        Tuple::point(0.0, 1.5, -5.0),
+        Tuple::point(0.0, 1.0, 0.0),
+        Tuple::vector(0.0, 1.0, 0.0),
+    ));
+
+    let canvas = camera.render(&world);
     println!("Rendered {width}x{height} in {:.2?}", start.elapsed());
     let file_start = std::time::Instant::now();
     canvas.write_binary("canvas.ppm")?;

@@ -81,6 +81,19 @@ pub fn rotate_z(radians: f64) -> Matrix {
     m
 }
 
+pub fn view_transform(from: Tuple, to: Tuple, up: Tuple) -> Matrix {
+    let forward = (to - from).normalize();
+    let upn = up.normalize();
+    let left = forward.cross(&upn);
+    let true_up = left.cross(&forward);
+    let orientation = Matrix::from_vec(vec![
+        vec![left.x, left.y, left.z, 0.0],
+        vec![true_up.x, true_up.y, true_up.z, 0.0],
+        vec![-forward.x, -forward.y, -forward.z, 0.0],
+        vec![0.0, 0.0, 0.0, 1.0],
+    ]);
+    orientation * translate(-from.x, -from.y, -from.z)
+}
 
 #[cfg(test)]
 mod tests {
@@ -250,7 +263,7 @@ mod tests {
     #[test]
     fn test_chained_transformations() {
         let p = Tuple::point(1.0, 0.0, 1.0);
-        let a = rotate_x(std::f64::consts::PI /2.0);
+        let a = rotate_x(std::f64::consts::PI / 2.0);
         let b = scale(5.0, 5.0, 5.0);
         let c = translate(10.0, 5.0, 7.0);
         let p2 = a * p;
@@ -263,7 +276,7 @@ mod tests {
     #[test]
     fn test_chained_applied_in_reverse_order() {
         let p = Tuple::point(1.0, 0.0, 1.0);
-        let a = rotate_x(std::f64::consts::PI /2.0);
+        let a = rotate_x(std::f64::consts::PI / 2.0);
         let b = scale(5.0, 5.0, 5.0);
         let c = translate(10.0, 5.0, 7.0);
         let t = c * b * a;
@@ -272,4 +285,45 @@ mod tests {
         assert_abs_diff_eq!(result, expected, epsilon = 1e-5);
     }
 
+    #[test]
+    fn test_view_transform_default_orientation() {
+        let from = Tuple::point(0.0, 0.0, 0.0);
+        let to = Tuple::point(0.0, 0.0, -1.0);
+        let up = Tuple::vector(0.0, 1.0, 0.0);
+        let t = view_transform(from, to, up);
+        assert_abs_diff_eq!(t, Matrix::identity(4));
+    }
+
+    #[test]
+    fn test_view_transform_looking_in_positive_z_direction() {
+        let from = Tuple::point(0.0, 0.0, 0.0);
+        let to = Tuple::point(0.0, 0.0, 1.0);
+        let up = Tuple::vector(0.0, 1.0, 0.0);
+        let t = view_transform(from, to, up);
+        assert_abs_diff_eq!(t, scale(-1.0, 1.0, -1.0));
+    }
+
+    #[test]
+    fn test_view_transform_moves_the_world() {
+        let from = Tuple::point(0.0, 0.0, 8.0);
+        let to = Tuple::point(0.0, 0.0, 0.0);
+        let up = Tuple::vector(0.0, 1.0, 0.0);
+        let t = view_transform(from, to, up);
+        assert_abs_diff_eq!(t, translate(0.0, 0.0, -8.0));
+    }
+
+    #[test]
+    fn test_view_transform_arbitrary() {
+        let from = Tuple::point(1.0, 3.0, 2.0);
+        let to = Tuple::point(4.0, -2.0, 8.0);
+        let up = Tuple::vector(1.0, 1.0, 0.0);
+        let t = view_transform(from, to, up);
+        let expected = Matrix::from_vec(vec![
+            vec![-0.50709, 0.50709, 0.67614, -2.36643],
+            vec![0.76772, 0.60609, 0.12122, -2.82843],
+            vec![-0.35857, 0.59761, -0.71714, 0.00000],
+            vec![0.00000, 0.00000, 0.00000, 1.00000],
+        ]);
+        assert_abs_diff_eq!(t, expected, epsilon = 1e-4);
+    }
 }

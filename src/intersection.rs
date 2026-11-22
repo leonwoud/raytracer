@@ -1,11 +1,19 @@
 use crate::geometry::Shape;
 use crate::spheres::Sphere;
 
-
 #[derive(Debug, Copy, Clone)]
 pub struct Intersection<'a> {
     pub t: f64,
     pub object: &'a dyn Shape,
+}
+
+pub struct Computations<'a> {
+    pub t: f64,
+    pub object: &'a dyn Shape,
+    pub point: crate::tuple::Tuple,
+    pub eyev: crate::tuple::Tuple,
+    pub normalv: crate::tuple::Tuple,
+    pub inside: bool,
 }
 
 impl<'a> Intersection<'a> {
@@ -30,6 +38,26 @@ pub fn hit<'a>(xs: &[Intersection<'a>]) -> Option<Intersection<'a>> {
         .filter(|i| i.t >= 0.0)
         .min_by(|a, b| a.t.partial_cmp(&b.t).unwrap())
         .copied()
+}
+
+pub fn prepare_computations<'a>(
+    intersection: &Intersection<'a>,
+    ray: &crate::ray::Ray,
+) -> Computations<'a> {
+    let point = ray.position(intersection.t);
+    let eyev = -ray.direction;
+    let normalv = intersection.object.normal_at(point);
+    let inside = normalv.dot(&eyev) < 0.0;
+    let normalv = if inside { -normalv } else { normalv };
+
+    Computations {
+        t: intersection.t,
+        object: intersection.object,
+        point,
+        eyev,
+        normalv,
+        inside,
+    }
 }
 
 #[cfg(test)]
@@ -97,5 +125,52 @@ mod tests {
         let xs = intersections(vec![i1, i2, i3, i4]);
         let h = hit(&xs).unwrap();
         assert_eq!(h, i4);
+    }
+
+    #[test]
+    fn test_precomputing_state_of_intersection() {
+        let ray = crate::ray::Ray::new(
+            crate::tuple::Tuple::point(0.0, 0.0, -5.0),
+            crate::tuple::Tuple::vector(0.0, 0.0, 1.0),
+        );
+        let shape = Sphere::new();
+        let intersection = Intersection::new(4.0, &shape);
+        let comps = prepare_computations(&intersection, &ray);
+        assert_eq!(comps.t, intersection.t);
+        assert_eq!(std::ptr::addr_eq(comps.object, intersection.object), true);
+        assert_eq!(comps.point, crate::tuple::Tuple::point(0.0, 0.0, -1.0));
+        assert_eq!(comps.eyev, crate::tuple::Tuple::vector(0.0, 0.0, -1.0));
+        assert_eq!(comps.normalv, crate::tuple::Tuple::vector(0.0, 0.0, -1.0));
+        assert_eq!(comps.inside, false);
+    }
+
+    #[test]
+    fn test_hit_when_intersection_occurs_on_outside() {
+        let ray = crate::ray::Ray::new(
+            crate::tuple::Tuple::point(0.0, 0.0, -5.0),
+            crate::tuple::Tuple::vector(0.0, 0.0, 1.0),
+        );
+        let shape = Sphere::new();
+        let intersection = Intersection::new(4.0, &shape);
+        let comps = prepare_computations(&intersection, &ray);
+        assert_eq!(comps.point, crate::tuple::Tuple::point(0.0, 0.0, -1.0));
+        assert_eq!(comps.eyev, crate::tuple::Tuple::vector(0.0, 0.0, -1.0));
+        assert_eq!(comps.inside, false);
+        assert_eq!(comps.normalv, crate::tuple::Tuple::vector(0.0, 0.0, -1.0));
+    }
+
+    #[test]
+    fn test_hit_when_intersection_occurs_on_inside() {
+        let ray = crate::ray::Ray::new(
+            crate::tuple::Tuple::point(0.0, 0.0, 0.0),
+            crate::tuple::Tuple::vector(0.0, 0.0, 1.0),
+        );
+        let shape = Sphere::new();
+        let intersection = Intersection::new(1.0, &shape);
+        let comps = prepare_computations(&intersection, &ray);
+        assert_eq!(comps.point, crate::tuple::Tuple::point(0.0, 0.0, 1.0));
+        assert_eq!(comps.eyev, crate::tuple::Tuple::vector(0.0, 0.0, -1.0));
+        assert_eq!(comps.inside, true);
+        assert_eq!(comps.normalv, crate::tuple::Tuple::vector(0.0, 0.0, -1.0));
     }
 }

@@ -9,3 +9,5 @@ pub mod spheres;
 pub mod intersection;
 pub mod lighting;
 pub mod material;
+pub mod world;
+pub mod camera;

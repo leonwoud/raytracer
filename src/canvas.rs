@@ -1,6 +1,5 @@
 use crate::color::Color;
 
-/// Scales a 0.0–1.0 colour channel to 0–255, clamping out-of-range values.
 fn to_byte(channel: f64) -> u8 {
     (channel * 255.0).round().clamp(0.0, 255.0) as u8
 }
