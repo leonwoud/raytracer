@@ -52,7 +52,7 @@ mod tests {
         let eyev = Tuple::vector(0.0, 0.0, -1.0);
         let normalv = Tuple::vector(0.0, 0.0, -1.0);
         let light = PointLight::new(Tuple::point(0.0, 0.0, -10.0), Color::new(1.0, 1.0, 1.0));
-        let result = lighting(&material, &light, position, eyev, normalv);
+        let result = lighting(&material, &light, position, eyev, normalv, false);
         assert_eq!(result, Color::new(1.9, 1.9, 1.9));
     }
 
@@ -63,7 +63,7 @@ mod tests {
         let eyev = Tuple::vector(0.0, 2f64.sqrt() / 2.0, -2f64.sqrt() / 2.0);
         let normalv = Tuple::vector(0.0, 0.0, -1.0);
         let light = PointLight::new(Tuple::point(0.0, 0.0, -10.0), Color::new(1.0, 1.0, 1.0));
-        let result = lighting(&material, &light, position, eyev, normalv);
+        let result = lighting(&material, &light, position, eyev, normalv, false);
         assert_eq!(result, Color::new(1.0, 1.0, 1.0));
     }
 
@@ -74,7 +74,7 @@ mod tests {
         let eyev = Tuple::vector(0.0, 0.0, -1.0);
         let normalv = Tuple::vector(0.0, 0.0, -1.0);
         let light = PointLight::new(Tuple::point(0.0, 10.0, -10.0), Color::new(1.0, 1.0, 1.0));
-        let result = lighting(&material, &light, position, eyev, normalv);
+        let result = lighting(&material, &light, position, eyev, normalv, false);
         assert_abs_diff_eq!(result, Color::new(0.7364, 0.7364, 0.7364), epsilon = 1e-5);
     }
 
@@ -85,7 +85,7 @@ mod tests {
         let eyev = Tuple::vector(0.0, -2f64.sqrt() / 2.0, -2f64.sqrt() / 2.0);
         let normalv = Tuple::vector(0.0, 0.0, -1.0);
         let light = PointLight::new(Tuple::point(0.0, 10.0, -10.0), Color::new(1.0, 1.0, 1.0));
-        let result = lighting(&material, &light, position, eyev, normalv);
+        let result = lighting(&material, &light, position, eyev, normalv, false);
         assert_abs_diff_eq!(result, Color::new(1.6364, 1.6364, 1.6364), epsilon = 1e-5);
     }
 }

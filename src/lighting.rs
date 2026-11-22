@@ -22,11 +22,14 @@ pub fn lighting(
     point: Tuple,
     eyev: Tuple,
     normalv: Tuple,
+    in_shadow: bool,
 ) -> Color {
     let effective_color = material.color * light.intensity;
-    let lightv = (light.position - point).normalize();
     let ambient = effective_color * material.ambient;
-
+    if in_shadow {
+        return ambient;
+    }
+    let lightv = (light.position - point).normalize();
     let light_dot_normal = lightv.dot(&normalv);
     let (diffuse, specular) = if light_dot_normal < 0.0 {
         (Color::new(0.0, 0.0, 0.0), Color::new(0.0, 0.0, 0.0))
@@ -45,7 +48,6 @@ pub fn lighting(
 
         (diffuse, specular)
     };
-
     ambient + diffuse + specular
 }
 

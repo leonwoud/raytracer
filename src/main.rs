@@ -8,8 +8,8 @@ use raytracer::transform;
 use raytracer::tuple::Tuple;
 
 fn main() -> std::io::Result<()> {
-    let width = 1024;
-    let height = 1024;
+    let width = 256;
+    let height = 256;
     let start = std::time::Instant::now();
 
     // Floor

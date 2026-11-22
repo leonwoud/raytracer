@@ -1,5 +1,6 @@
 use crate::geometry::Shape;
-use crate::spheres::Sphere;
+
+const EPSILON: f64 = 1e-5;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Intersection<'a> {
@@ -14,6 +15,7 @@ pub struct Computations<'a> {
     pub eyev: crate::tuple::Tuple,
     pub normalv: crate::tuple::Tuple,
     pub inside: bool,
+    pub over_point: crate::tuple::Tuple,
 }
 
 impl<'a> Intersection<'a> {
@@ -57,12 +59,14 @@ pub fn prepare_computations<'a>(
         eyev,
         normalv,
         inside,
+        over_point: point + normalv * EPSILON,
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::spheres::Sphere;
 
     #[test]
     fn test_intersection_creation() {
