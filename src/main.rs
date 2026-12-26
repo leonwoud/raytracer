@@ -1,8 +1,9 @@
-//use raytracer::tuple::Tuple;
 use raytracer::color::Color;
 use raytracer::geometry::Shape;
 use raytracer::lighting::PointLight;
 use raytracer::material::Material;
+use raytracer::patterns::{CheckerPattern, Pattern};
+use raytracer::plane::Plane;
 use raytracer::sphere::Sphere;
 use raytracer::transform::{self, Transform};
 use raytracer::tuple::Tuple;
@@ -13,15 +14,22 @@ fn main() -> std::io::Result<()> {
     let start = std::time::Instant::now();
 
     // Floor
-    let mut floor = Sphere::new();
+    let mut floor = Plane::new();
     let mut floor_material = Material::default();
+
+    let mut floor_pattern = CheckerPattern::new(Color::WHITE, Color::BLACK);
+    // Sample the middle of a checker layer so rounding at y = 0 cannot flip colors.
+    let floor_pattern_matrix =
+        transform::translate(0.0, -0.25, 0.0) * transform::scale(0.5, 0.5, 0.5);
+    floor_pattern.set_transform(Transform::new(floor_pattern_matrix));
+    floor_material.pattern = Some(Box::new(floor_pattern));
+
     floor_material.color = Color::new(1.0, 0.9, 0.9);
     floor_material.specular = 0.0;
     floor.set_material(floor_material);
-    floor.set_transform(Transform::new(transform::scale(10.0, 0.01, 10.0)));
 
     // Left wall
-    let mut left_wall = Sphere::new();
+    let mut left_wall = Plane::new();
     let mut left_wall_material = Material::default();
     left_wall_material.color = Color::new(1.0, 0.9, 0.9);
     left_wall_material.specular = 0.0;
@@ -29,12 +37,11 @@ fn main() -> std::io::Result<()> {
     left_wall.set_transform(Transform::new(
         transform::translate(0.0, 0.0, 5.0)
             * transform::rotate_y(-std::f64::consts::FRAC_PI_4)
-            * transform::rotate_x(std::f64::consts::FRAC_PI_2)
-            * transform::scale(10.0, 0.01, 10.0),
+            * transform::rotate_x(std::f64::consts::FRAC_PI_2),
     ));
 
     // Right wall
-    let mut right_wall = Sphere::new();
+    let mut right_wall = Plane::new();
     let mut right_wall_material = Material::default();
     right_wall_material.color = Color::new(1.0, 0.9, 0.9);
     right_wall_material.specular = 0.0;
@@ -42,13 +49,19 @@ fn main() -> std::io::Result<()> {
     right_wall.set_transform(Transform::new(
         transform::translate(0.0, 0.0, 5.0)
             * transform::rotate_y(std::f64::consts::FRAC_PI_4)
-            * transform::rotate_x(std::f64::consts::FRAC_PI_2)
-            * transform::scale(10.0, 0.01, 10.0),
+            * transform::rotate_x(std::f64::consts::FRAC_PI_2),
     ));
 
     // Middle sphere
     let mut middle = Sphere::new();
     let mut middle_material = Material::default();
+
+    let mut pattern = CheckerPattern::new(Color::new(0.1, 1.0, 0.5), Color::new(0.5, 1.0, 0.1));
+    let mut pattern_matrix = transform::scale(1.0, 1.0, 1.0);
+    pattern_matrix = pattern_matrix * transform::rotate_y(std::f64::consts::FRAC_PI_4);
+    pattern.set_transform(Transform::new(pattern_matrix));
+    middle_material.pattern = Some(Box::new(pattern));
+
     middle_material.color = Color::new(0.1, 1.0, 0.5);
     middle_material.diffuse = 0.7;
     middle_material.specular = 0.3;

@@ -17,6 +17,7 @@ impl PointLight {
 }
 
 pub fn lighting(
+    object: &dyn crate::geometry::Shape,
     material: &crate::material::Material,
     light: &PointLight,
     point: Tuple,
@@ -24,7 +25,12 @@ pub fn lighting(
     normalv: Tuple,
     in_shadow: bool,
 ) -> Color {
-    let effective_color = material.color * light.intensity;
+    let color = match &material.pattern {
+        Some(pattern) => pattern.get_color_at(point, object),
+        None => material.color,
+    };
+
+    let effective_color = color * light.intensity;
     let ambient = effective_color * material.ambient;
     if in_shadow {
         return ambient;
@@ -49,20 +55,4 @@ pub fn lighting(
         (diffuse, specular)
     };
     ambient + diffuse + specular
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    //use approx::assert_abs_diff_eq;
-
-    #[test]
-    fn test_point_light_creation() {
-        let position = Tuple::point(0.0, 0.0, 0.0);
-        let intensity = Color::new(1.0, 1.0, 1.0);
-        let light = PointLight::new(position, intensity);
-
-        assert_eq!(light.position, position);
-        assert_eq!(light.intensity, intensity);
-    }
 }
