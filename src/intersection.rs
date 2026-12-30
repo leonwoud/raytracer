@@ -16,6 +16,7 @@ pub struct Computations<'a> {
     pub normalv: crate::tuple::Tuple,
     pub inside: bool,
     pub over_point: crate::tuple::Tuple,
+    pub reflectv: crate::tuple::Tuple,
 }
 
 impl<'a> Intersection<'a> {
@@ -51,6 +52,7 @@ pub fn prepare_computations<'a>(
     let normalv = intersection.object.normal_at(point);
     let inside = normalv.dot(&eyev) < 0.0;
     let normalv = if inside { -normalv } else { normalv };
+    let reflectv = ray.direction.reflect(&normalv);
 
     Computations {
         t: intersection.t,
@@ -60,5 +62,6 @@ pub fn prepare_computations<'a>(
         normalv,
         inside,
         over_point: point + normalv * EPSILON,
+        reflectv,
     }
 }

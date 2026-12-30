@@ -57,12 +57,12 @@ impl World {
         }
     }
 
-    pub fn shade_hit(&self, comps: &Computations<'_>) -> Color {
+    pub fn shade_hit(&self, comps: &Computations<'_>, remaining: i32) -> Color {
         // We could support multiple lights by iterating over them and summing the results here,
         // but for now we only have one light.
         let in_shadow = self.is_shadowed(comps.over_point);
 
-        lighting(
+        let surface = lighting(
             comps.object,
             comps.object.material(),
             &self.light,
@@ -70,17 +70,32 @@ impl World {
             comps.eyev,
             comps.normalv,
             in_shadow,
-        )
+        );
+
+        let reflected = self.reflected_color(comps, remaining);
+
+        surface + reflected
     }
 
-    pub fn color_at(&self, ray: &Ray) -> Color {
+    pub fn color_at(&self, ray: &Ray, remaining: i32) -> Color {
         let intersections = self.intersect(ray);
         if let Some(hit) = hit(&intersections) {
             let comps = prepare_computations(&hit, ray);
-            self.shade_hit(&comps)
+            self.shade_hit(&comps, remaining)
         } else {
             Color::new(0.0, 0.0, 0.0) // Black
         }
+    }
+
+    pub fn reflected_color(&self, comps: &Computations<'_>, remaining: i32) -> Color {
+        if remaining == 0 || comps.object.material().reflective == 0.0 {
+            return Color::new(0.0, 0.0, 0.0);
+        }
+
+        let reflect_ray = Ray::new(comps.over_point, comps.reflectv);
+        let color = self.color_at(&reflect_ray, remaining);
+
+        color * comps.object.material().reflective
     }
 }
 

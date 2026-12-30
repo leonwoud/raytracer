@@ -1,5 +1,6 @@
 use raytracer::intersection::{Intersection, hit, intersections, prepare_computations};
 
+use raytracer::plane::Plane;
 use raytracer::sphere::Sphere;
 
 #[test]
@@ -82,6 +83,21 @@ fn test_precomputing_state_of_intersection() {
         raytracer::tuple::Tuple::vector(0.0, 0.0, -1.0)
     );
     assert_eq!(comps.inside, false);
+}
+
+#[test]
+fn test_precomputing_the_reflection_vector() {
+    let ray = raytracer::ray::Ray::new(
+        raytracer::tuple::Tuple::point(0.0, 1.0, -1.0),
+        raytracer::tuple::Tuple::vector(0.0, -2f64.sqrt() / 2.0, 2f64.sqrt() / 2.0),
+    );
+    let shape = Plane::new();
+    let intersection = Intersection::new(2f64.sqrt(), &shape);
+    let comps = prepare_computations(&intersection, &ray);
+    assert_eq!(
+        comps.reflectv,
+        raytracer::tuple::Tuple::vector(0.0, 2f64.sqrt() / 2.0, 2f64.sqrt() / 2.0)
+    );
 }
 
 #[test]

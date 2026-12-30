@@ -47,4 +47,8 @@ impl Shape for Plane {
     fn material(&self) -> &crate::material::Material {
         &self.material
     }
+
+    fn material_mut(&mut self) -> &mut Material {
+        &mut self.material
+    }
 }

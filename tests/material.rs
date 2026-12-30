@@ -15,6 +15,7 @@ fn test_material_creation() {
         diffuse: 0.9,
         specular: 0.9,
         shininess: 200.0,
+        reflective: 0.0,
     };
 
     assert_eq!(material.color, Color::new(1.0, 0.2, 1.0));
@@ -22,6 +23,7 @@ fn test_material_creation() {
     assert_eq!(material.diffuse, 0.9);
     assert_eq!(material.specular, 0.9);
     assert_eq!(material.shininess, 200.0);
+    assert_eq!(material.reflective, 0.0);
 }
 
 #[test]

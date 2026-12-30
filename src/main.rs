@@ -26,6 +26,7 @@ fn main() -> std::io::Result<()> {
 
     floor_material.color = Color::new(1.0, 0.9, 0.9);
     floor_material.specular = 0.0;
+    floor_material.reflective = 0.5;
     floor.set_material(floor_material);
 
     // Left wall

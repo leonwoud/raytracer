@@ -56,4 +56,8 @@ impl Shape for Sphere {
     fn material(&self) -> &crate::material::Material {
         &self.material
     }
+
+    fn material_mut(&mut self) -> &mut Material {
+        &mut self.material
+    }
 }

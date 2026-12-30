@@ -1,13 +1,13 @@
 use crate::intersection::Intersection;
+use crate::material::Material;
 use crate::ray::Ray;
 use crate::transform::Transform;
-use crate::material::Material;
 use crate::tuple::Tuple;
 
 pub trait Shape: std::fmt::Debug {
-
     fn transform(&self) -> &Transform;
     fn material(&self) -> &crate::material::Material;
+    fn material_mut(&mut self) -> &mut Material;
 
     fn local_intersect(&self, ray: &Ray) -> Vec<Intersection<'_>>;
     fn local_normal_at(&self, point: Tuple) -> Tuple;

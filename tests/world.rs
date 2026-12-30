@@ -1,6 +1,7 @@
 use raytracer::geometry::Shape;
-use raytracer::intersection::{hit, prepare_computations};
+use raytracer::intersection::{Intersection, hit, prepare_computations};
 use raytracer::lighting::PointLight;
+//use raytracer::material::Material;
 use raytracer::ray::Ray;
 use raytracer::sphere::Sphere;
 use raytracer::transform::{self, Transform};
@@ -15,6 +16,24 @@ fn test_default_world() {
     assert_eq!(world.objects.len(), 2);
     assert_eq!(world.light.position, Tuple::point(-10.0, 10.0, -10.0));
     assert_eq!(world.light.intensity, Color::new(1.0, 1.0, 1.0));
+}
+
+#[test]
+fn material_edits_on_default_world_objects_affect_shading() {
+    use approx::assert_abs_diff_eq;
+
+    let mut world = World::default();
+    let expected = Color::new(0.2, 0.3, 0.4);
+    let material = world.objects[0].material_mut();
+    material.color = expected;
+    material.ambient = 1.0;
+    material.diffuse = 0.0;
+    material.specular = 0.0;
+
+    let ray = Ray::new(Tuple::point(0.0, 0.0, -5.0), Tuple::vector(0.0, 0.0, 1.0));
+    assert_abs_diff_eq!(world.color_at(&ray, 5), expected);
+    assert_eq!(world.objects[0].material().color, expected);
+    assert_eq!(world.objects[1].material().color, Color::WHITE);
 }
 
 #[test]
@@ -37,7 +56,7 @@ fn test_shading_an_intersection() {
     let intersections = world.intersect(&ray);
     let hit = hit(&intersections).unwrap();
     let comps = prepare_computations(&hit, &ray);
-    let color = world.shade_hit(&comps);
+    let color = world.shade_hit(&comps, 5);
     assert_abs_diff_eq!(color, Color::new(0.38066, 0.47583, 0.2855), epsilon = 1e-5);
 }
 
@@ -50,7 +69,7 @@ fn test_shading_an_intersection_from_inside() {
     let intersections = world.intersect(&ray);
     let hit = hit(&intersections).unwrap();
     let comps = prepare_computations(&hit, &ray);
-    let color = world.shade_hit(&comps);
+    let color = world.shade_hit(&comps, 5);
     assert_abs_diff_eq!(color, Color::new(0.90498, 0.90498, 0.90498), epsilon = 1e-5);
 }
 
@@ -58,7 +77,7 @@ fn test_shading_an_intersection_from_inside() {
 fn test_color_when_ray_misses() {
     let world = World::default();
     let ray = Ray::new(Tuple::point(0.0, 0.0, -5.0), Tuple::vector(0.0, 1.0, 0.0));
-    let color = world.color_at(&ray);
+    let color = world.color_at(&ray, 5);
     assert_eq!(color, Color::new(0.0, 0.0, 0.0));
 }
 
@@ -67,7 +86,7 @@ fn test_color_when_ray_hits() {
     use approx::assert_abs_diff_eq;
     let world = World::default();
     let ray = Ray::new(Tuple::point(0.0, 0.0, -5.0), Tuple::vector(0.0, 0.0, 1.0));
-    let color = world.color_at(&ray);
+    let color = world.color_at(&ray, 5);
     assert_abs_diff_eq!(color, Color::new(0.38066, 0.47583, 0.2855), epsilon = 1e-5);
 }
 
@@ -113,6 +132,35 @@ fn test_shade_hit_is_given_an_intersection_in_shadow() {
     let intersections = world.intersect(&ray);
     let hit = hit(&intersections).unwrap();
     let comps = prepare_computations(&hit, &ray);
-    let color = world.shade_hit(&comps);
+    let color = world.shade_hit(&comps, 5);
     assert_abs_diff_eq!(color, Color::new(0.1, 0.1, 0.1), epsilon = 1e-5);
+}
+
+#[test]
+fn test_reflected_color_for_nonreflective_material() {
+    let mut world = World::default();
+    let ray = Ray::new(Tuple::point(0.0, 0.0, 0.0), Tuple::vector(0.0, 0.0, 1.0));
+    world.objects[1].material_mut().ambient = 1.0;
+    let i = Intersection::new(1.0, world.objects[1].as_ref());
+    let comps = prepare_computations(&i, &ray);
+    let color = world.reflected_color(&comps, 1);
+    assert_eq!(color, Color::new(0.0, 0.0, 0.0));
+}
+
+#[test]
+fn test_reflected_color_for_reflective_material() {
+    use approx::assert_abs_diff_eq;
+    let mut world = World::default();
+    let mut plane = raytracer::plane::Plane::new();
+    plane.set_transform(Transform::new(transform::translate(0.0, -1.0, 0.0)));
+    plane.material_mut().reflective = 0.5;
+    world.add_object(Box::new(plane));
+    let ray = Ray::new(
+        Tuple::point(0.0, 0.0, -3.0),
+        Tuple::vector(0.0, -2f64.sqrt() / 2.0, 2f64.sqrt() / 2.0),
+    );
+    let i = Intersection::new(2f64.sqrt(), world.objects[2].as_ref());
+    let comps = prepare_computations(&i, &ray);
+    let color = world.reflected_color(&comps, 1);
+    assert_abs_diff_eq!(color, Color::new(0.19033, 0.23791, 0.14274), epsilon = 1e-5);
 }
