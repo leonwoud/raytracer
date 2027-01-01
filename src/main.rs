@@ -5,6 +5,7 @@ use raytracer::material::Material;
 use raytracer::patterns::{CheckerPattern, Pattern};
 use raytracer::plane::Plane;
 use raytracer::sphere::Sphere;
+use raytracer::cube::Cube;
 use raytracer::transform::{self, Transform};
 use raytracer::tuple::Tuple;
 
@@ -70,8 +71,8 @@ fn main() -> std::io::Result<()> {
     middle.set_material(middle_material);
     middle.set_transform(Transform::new(transform::translate(-0.5, 1.0, 0.5)));
 
-    // Right sphere
-    let mut right = Sphere::new();
+    // Right cube
+    let mut right: Sphere = Sphere::new();
     let mut right_material = Material::default();
     right_material.color = Color::new(0.0, 0.0, 0.8);
     right_material.diffuse = 0.01;
@@ -86,8 +87,8 @@ fn main() -> std::io::Result<()> {
         transform::translate(1.5, 0.5, -0.5) * transform::scale(0.5, 0.5, 0.5),
     ));
 
-    // Left sphere
-    let mut left = Sphere::new();
+    // Left cube
+    let mut left = Cube::new();
     let mut left_material = Material::default();
     left_material.color = Color::new(1.0, 0.8, 0.1);
     left_material.diffuse = 0.8;

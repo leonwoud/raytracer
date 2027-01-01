@@ -13,3 +13,4 @@ pub mod world;
 pub mod camera;
 pub mod plane;
 pub mod patterns;
+pub mod cube;
