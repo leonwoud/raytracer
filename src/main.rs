@@ -1,11 +1,12 @@
 use raytracer::color::Color;
+use raytracer::cone::Cone;
+use raytracer::cube::Cube;
 use raytracer::geometry::Shape;
 use raytracer::lighting::PointLight;
 use raytracer::material::Material;
 use raytracer::patterns::{CheckerPattern, Pattern};
 use raytracer::plane::Plane;
 use raytracer::sphere::Sphere;
-use raytracer::cube::Cube;
 use raytracer::transform::{self, Transform};
 use raytracer::tuple::Tuple;
 
@@ -98,6 +99,20 @@ fn main() -> std::io::Result<()> {
         transform::translate(-1.5, 0.33, -0.75) * transform::scale(0.33, 0.33, 0.33),
     ));
 
+    // Cone
+    let mut cone = Cone::new();
+    cone.set_closed(true);
+    cone.set_min(-1.0);
+    cone.set_max(0.0);
+    let mut cone_material = Material::default();
+    cone_material.color = Color::new(0.8, 0.1, 0.1);
+    cone_material.diffuse = 0.8;
+    cone_material.specular = 0.3;
+    cone.set_material(cone_material);
+    cone.set_transform(Transform::new(
+        transform::translate(0.0, 1.0, -1.0) * transform::scale(0.5, 1.0, 0.5),
+    ));
+
     // Light source
     let light_position = Tuple::point(-10.0, 10.0, -10.0);
     let light_color = Color::new(1.0, 1.0, 1.0);
@@ -111,6 +126,7 @@ fn main() -> std::io::Result<()> {
     world.add_object(Box::new(middle));
     world.add_object(Box::new(right));
     world.add_object(Box::new(left));
+    world.add_object(Box::new(cone));
     world.light = light;
 
     // Camera
