@@ -16,6 +16,8 @@ fn test_material_creation() {
         specular: 0.9,
         shininess: 200.0,
         reflective: 0.0,
+        transparency: 0.0,
+        refractive_index: 1.0,
     };
 
     assert_eq!(material.color, Color::new(1.0, 0.2, 1.0));

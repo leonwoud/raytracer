@@ -61,3 +61,12 @@ impl Shape for Sphere {
         &mut self.material
     }
 }
+
+pub fn glass_sphere() -> Sphere {
+    let mut sphere = Sphere::new();
+    let mut material = Material::default();
+    material.transparency = 1.0;
+    material.refractive_index = 1.5;
+    sphere.set_material(material);
+    sphere
+}

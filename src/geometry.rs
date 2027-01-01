@@ -27,3 +27,9 @@ pub trait Shape: std::fmt::Debug {
         Tuple::vector(world_normal.x, world_normal.y, world_normal.z).normalize()
     }
 }
+
+impl PartialEq for dyn Shape + '_ {
+    fn eq(&self, other: &Self) -> bool {
+        std::ptr::addr_eq(self, other)
+    }
+}

@@ -73,14 +73,21 @@ impl World {
         );
 
         let reflected = self.reflected_color(comps, remaining);
+        let refracted = self.refracted_color(comps, remaining);
 
-        surface + reflected
+        let material = comps.object.material();
+        if material.reflective > 0.0 && material.transparency > 0.0 {
+            let reflectance = comps.schlick();
+            return surface + reflected * reflectance + refracted * (1.0 - reflectance);
+        }
+
+        surface + reflected + refracted
     }
 
     pub fn color_at(&self, ray: &Ray, remaining: i32) -> Color {
         let intersections = self.intersect(ray);
         if let Some(hit) = hit(&intersections) {
-            let comps = prepare_computations(&hit, ray);
+            let comps = prepare_computations(&hit, ray, &intersections);
             self.shade_hit(&comps, remaining)
         } else {
             Color::new(0.0, 0.0, 0.0) // Black
@@ -88,14 +95,37 @@ impl World {
     }
 
     pub fn reflected_color(&self, comps: &Computations<'_>, remaining: i32) -> Color {
-        if remaining == 0 || comps.object.material().reflective == 0.0 {
+        if remaining <= 0 || comps.object.material().reflective == 0.0 {
             return Color::new(0.0, 0.0, 0.0);
         }
 
         let reflect_ray = Ray::new(comps.over_point, comps.reflectv);
-        let color = self.color_at(&reflect_ray, remaining);
+        let color = self.color_at(&reflect_ray, remaining - 1);
 
         color * comps.object.material().reflective
+    }
+
+    pub fn refracted_color(&self, comps: &Computations<'_>, remaining: i32) -> Color {
+        if remaining <= 0 || comps.object.material().transparency == 0.0 {
+            return Color::new(0.0, 0.0, 0.0);
+        }
+
+        let n_ratio = comps.n1 / comps.n2;
+        let cos_i = comps.eyev.dot(&comps.normalv);
+        let sin2_t = n_ratio * n_ratio * (1.0 - cos_i * cos_i);
+
+        if sin2_t > 1.0 {
+            return Color::new(0.0, 0.0, 0.0);
+        }
+
+        let cos_t = (1.0 - sin2_t).sqrt();
+        let direction = comps.normalv * (n_ratio * cos_i - cos_t) - comps.eyev * n_ratio;
+        let refract_ray = Ray::new(comps.under_point, direction);
+
+        let color =
+            self.color_at(&refract_ray, remaining - 1) * comps.object.material().transparency;
+
+        color
     }
 }
 

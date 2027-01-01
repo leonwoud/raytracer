@@ -26,7 +26,7 @@ fn main() -> std::io::Result<()> {
 
     floor_material.color = Color::new(1.0, 0.9, 0.9);
     floor_material.specular = 0.0;
-    floor_material.reflective = 0.5;
+    //floor_material.reflective = 0.5;
     floor.set_material(floor_material);
 
     // Left wall
@@ -58,23 +58,29 @@ fn main() -> std::io::Result<()> {
     let mut middle_material = Material::default();
 
     let mut pattern = CheckerPattern::new(Color::new(0.1, 1.0, 0.5), Color::new(0.5, 1.0, 0.1));
-    let mut pattern_matrix = transform::scale(1.0, 1.0, 1.0);
+    let mut pattern_matrix = transform::scale(0.5, 0.5, 0.5);
     pattern_matrix = pattern_matrix * transform::rotate_y(std::f64::consts::FRAC_PI_4);
     pattern.set_transform(Transform::new(pattern_matrix));
     middle_material.pattern = Some(Box::new(pattern));
 
     middle_material.color = Color::new(0.1, 1.0, 0.5);
-    middle_material.diffuse = 0.7;
-    middle_material.specular = 0.3;
+    middle_material.diffuse = 0.2;
+    middle_material.specular = 1.0;
+    middle_material.reflective = 0.5;
     middle.set_material(middle_material);
     middle.set_transform(Transform::new(transform::translate(-0.5, 1.0, 0.5)));
 
     // Right sphere
     let mut right = Sphere::new();
     let mut right_material = Material::default();
-    right_material.color = Color::new(0.5, 1.0, 0.1);
-    right_material.diffuse = 0.7;
-    right_material.specular = 0.3;
+    right_material.color = Color::new(0.0, 0.0, 0.8);
+    right_material.diffuse = 0.01;
+    right_material.specular = 1.0;
+    right_material.transparency = 0.9;
+    right_material.reflective = 0.9;
+    right_material.refractive_index = 1.5;
+    right_material.shininess = 300.0;
+    right_material.ambient = 0.0;
     right.set_material(right_material);
     right.set_transform(Transform::new(
         transform::translate(1.5, 0.5, -0.5) * transform::scale(0.5, 0.5, 0.5),
@@ -84,7 +90,7 @@ fn main() -> std::io::Result<()> {
     let mut left = Sphere::new();
     let mut left_material = Material::default();
     left_material.color = Color::new(1.0, 0.8, 0.1);
-    left_material.diffuse = 0.7;
+    left_material.diffuse = 0.8;
     left_material.specular = 0.3;
     left.set_material(left_material);
     left.set_transform(Transform::new(
